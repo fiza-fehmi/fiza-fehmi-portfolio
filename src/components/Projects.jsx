@@ -216,7 +216,7 @@ const ProjectActions = ({ project, onInspect, inModal = false }) => {
           rel="noopener noreferrer"
           whileHover={{ scale: 1.02, y: -1 }}
           whileTap={{ scale: 0.98 }}
-          className="group/btn h-9 sm:h-10 xl:h-11 px-3 sm:px-4 bg-gradient-to-r from-violet-600 to-purple-600 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 sm:gap-2 shadow-lg shadow-purple-950/50 hover:shadow-purple-500/40 transition-all duration-300 truncate"
+          className="group/btn h-10 xl:h-11 px-3 sm:px-4 bg-gradient-to-r from-violet-600 to-purple-600 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 sm:gap-2 shadow-lg shadow-purple-950/50 hover:shadow-purple-500/40 transition-all duration-300 truncate"
         >
           <ExternalLink
             size={15}
@@ -230,7 +230,7 @@ const ProjectActions = ({ project, onInspect, inModal = false }) => {
           rel="noopener noreferrer"
           whileHover={{ scale: 1.02, y: -1 }}
           whileTap={{ scale: 0.98 }}
-          className="h-9 sm:h-10 xl:h-11 px-3 sm:px-4 glass rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 sm:gap-2 hover:border-primary/50 hover:bg-white/10 transition-all duration-300 truncate"
+          className="h-10 xl:h-11 px-3 sm:px-4 glass rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 sm:gap-2 hover:border-primary/50 hover:bg-white/10 transition-all duration-300 truncate"
         >
           <GitHubIcon className="w-4 h-4 shrink-0" />
           <span className="truncate">{project.githubLabel || 'GitHub'}</span>
@@ -247,7 +247,7 @@ const ProjectActions = ({ project, onInspect, inModal = false }) => {
         rel="noopener noreferrer"
         whileHover={{ scale: 1.02, y: -1 }}
         whileTap={{ scale: 0.98 }}
-        className="group/btn w-full h-9 sm:h-10 xl:h-11 px-4 bg-gradient-to-r from-violet-600 to-purple-600 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 shadow-lg shadow-purple-950/50 hover:shadow-purple-500/40 transition-all duration-300"
+        className="group/btn w-full h-10 xl:h-11 px-4 bg-gradient-to-r from-violet-600 to-purple-600 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 shadow-lg shadow-purple-950/50 hover:shadow-purple-500/40 transition-all duration-300"
       >
         <ExternalLink
           size={15}
@@ -267,7 +267,7 @@ const ProjectActions = ({ project, onInspect, inModal = false }) => {
           rel="noopener noreferrer"
           whileHover={{ scale: 1.02, y: -1 }}
           whileTap={{ scale: 0.98 }}
-          className="h-9 sm:h-10 xl:h-11 px-3 sm:px-4 bg-gradient-to-r from-violet-600 to-purple-600 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 sm:gap-2 shadow-lg shadow-purple-950/50 hover:shadow-purple-500/40 transition-all duration-300 truncate"
+          className="h-10 xl:h-11 px-3 sm:px-4 bg-gradient-to-r from-violet-600 to-purple-600 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 sm:gap-2 shadow-lg shadow-purple-950/50 hover:shadow-purple-500/40 transition-all duration-300 truncate"
         >
           <GitHubIcon className="w-4 h-4 shrink-0" />
           <span className="truncate">Frontend Repo</span>
@@ -278,7 +278,7 @@ const ProjectActions = ({ project, onInspect, inModal = false }) => {
           rel="noopener noreferrer"
           whileHover={{ scale: 1.02, y: -1 }}
           whileTap={{ scale: 0.98 }}
-          className="h-9 sm:h-10 xl:h-11 px-3 sm:px-4 glass rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 sm:gap-2 hover:border-primary/50 hover:bg-white/10 transition-all duration-300 truncate"
+          className="h-10 xl:h-11 px-3 sm:px-4 glass rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 sm:gap-2 hover:border-primary/50 hover:bg-white/10 transition-all duration-300 truncate"
         >
           <GitHubIcon className="w-4 h-4 shrink-0" />
           <span className="truncate">Backend Repo</span>
@@ -295,7 +295,7 @@ const ProjectActions = ({ project, onInspect, inModal = false }) => {
         rel="noopener noreferrer"
         whileHover={{ scale: 1.02, y: -1 }}
         whileTap={{ scale: 0.98 }}
-        className="w-full h-9 sm:h-10 xl:h-11 px-4 bg-gradient-to-r from-violet-600 to-purple-600 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 shadow-lg shadow-purple-950/50 hover:shadow-purple-500/40 transition-all duration-300"
+        className="w-full h-10 xl:h-11 px-4 bg-gradient-to-r from-violet-600 to-purple-600 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 shadow-lg shadow-purple-950/50 hover:shadow-purple-500/40 transition-all duration-300"
       >
         <GitHubIcon className="w-4 h-4 shrink-0" />
         <span>View Repository</span>
@@ -309,7 +309,7 @@ const ProjectActions = ({ project, onInspect, inModal = false }) => {
       onClick={onInspect}
       whileHover={{ scale: 1.02, y: -1 }}
       whileTap={{ scale: 0.98 }}
-      className="w-full h-9 sm:h-10 xl:h-11 px-4 glass rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 text-gray-200 hover:border-primary/50 hover:bg-white/10 transition-all duration-300 cursor-pointer"
+      className="w-full h-10 xl:h-11 px-4 glass rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 text-gray-200 hover:border-primary/50 hover:bg-white/10 transition-all duration-300 cursor-pointer"
     >
       {inModal ? (
         <>
@@ -341,8 +341,8 @@ const ProjectShowcaseCard = ({
         className={`pointer-events-none absolute -inset-0.5 rounded-3xl bg-gradient-to-br ${project.gradient} opacity-15 blur-xl group-hover:opacity-30 transition-opacity duration-500`}
       />
 
-      {/* Uniform Fixed Dimensions Across Every Project & Viewport */}
-      <div className="relative w-full h-[436px] sm:h-[450px] lg:h-[400px] xl:h-[430px] glass rounded-3xl overflow-hidden border border-white/10 group-hover:border-primary/40 transition-colors duration-500 shadow-2xl shadow-black/80 bg-zinc-950/90 grid grid-rows-[160px_1fr] sm:grid-rows-[175px_1fr] lg:grid-rows-1 lg:grid-cols-12">
+      {/* Uniform Fixed Dimensions — Large Vertical Showcase on Mobile, Unchanged on Desktop */}
+      <div className="relative w-full h-[528px] sm:h-[560px] lg:h-[400px] xl:h-[430px] glass rounded-2xl sm:rounded-3xl overflow-hidden border border-white/10 group-hover:border-primary/40 transition-colors duration-500 shadow-2xl shadow-black/80 bg-zinc-950/90 grid grid-rows-[235px_1fr] sm:grid-rows-[265px_1fr] lg:grid-rows-1 lg:grid-cols-12">
         {/* LEFT / TOP: Fixed-Size Preview Container */}
         <div
           onClick={() => onInspect(project)}
@@ -358,7 +358,7 @@ const ProjectShowcaseCard = ({
           className="lg:col-span-6 h-full min-h-0 relative flex flex-col bg-gradient-to-br from-white/[0.04] via-black/50 to-purple-950/20 border-b lg:border-b-0 lg:border-r border-white/10 cursor-pointer overflow-hidden"
         >
           {/* Mini Browser Frame Header */}
-          <div className="shrink-0 h-8 sm:h-9 flex items-center justify-between px-4 sm:px-5 border-b border-white/5 bg-black/50 backdrop-blur-sm">
+          <div className="shrink-0 h-7 sm:h-8 lg:h-9 flex items-center justify-between px-3.5 sm:px-4 lg:px-5 border-b border-white/5 bg-black/50 backdrop-blur-sm">
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-rose-400/70" />
               <span className="w-2.5 h-2.5 rounded-full bg-amber-400/70" />
@@ -370,7 +370,7 @@ const ProjectShowcaseCard = ({
           </div>
 
           {/* Fixed Preview Viewport */}
-          <div className="relative flex-1 min-h-0 p-3 sm:p-4 lg:p-5 flex items-center justify-center overflow-hidden">
+          <div className="relative flex-1 min-h-0 p-1.5 sm:p-3 lg:p-5 flex items-center justify-center overflow-hidden">
             <div
               className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${project.gradient} opacity-[0.07] group-hover:opacity-[0.14] transition-opacity duration-500`}
             />
@@ -380,7 +380,7 @@ const ProjectShowcaseCard = ({
               initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.05 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 w-full h-full object-contain rounded-xl drop-shadow-2xl transition-transform duration-500 group-hover:scale-[1.04]"
+              className="relative z-10 w-full h-full object-contain rounded-lg sm:rounded-xl drop-shadow-2xl transition-transform duration-500 group-hover:scale-[1.04]"
             />
 
             <div className="hidden sm:block absolute bottom-3 right-3 z-20 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
@@ -397,7 +397,7 @@ const ProjectShowcaseCard = ({
           variants={detailsVariants}
           initial={prefersReducedMotion ? false : 'hidden'}
           animate="visible"
-          className="lg:col-span-6 h-full min-h-0 p-4 sm:p-5 lg:p-6 xl:p-7 flex flex-col justify-between overflow-hidden"
+          className="lg:col-span-6 h-full min-h-0 p-3.5 sm:p-5 lg:p-6 xl:p-7 flex flex-col justify-between overflow-hidden"
         >
           <div className="min-h-0 flex flex-col">
             {/* Accent Row */}
@@ -417,7 +417,7 @@ const ProjectShowcaseCard = ({
             <motion.h3
               variants={detailChildVariants}
               title={project.title}
-              className="h-[2.6rem] sm:h-[3.25rem] xl:h-[3.9rem] text-base sm:text-xl xl:text-2xl font-bold mb-1.5 sm:mb-2 text-gradient leading-[1.3] line-clamp-2 overflow-hidden shrink-0"
+              className="h-[2.85rem] sm:h-[3.25rem] xl:h-[3.9rem] text-lg sm:text-xl xl:text-2xl font-bold mb-1.5 sm:mb-2 text-gradient leading-[1.25] lg:leading-[1.3] line-clamp-2 overflow-hidden shrink-0"
             >
               {project.title}
             </motion.h3>
@@ -425,7 +425,7 @@ const ProjectShowcaseCard = ({
             {/* Fixed 3-Line Description Slot */}
             <motion.p
               variants={detailChildVariants}
-              className="h-[3.3rem] sm:h-[3.75rem] xl:h-[4.1rem] text-gray-300/90 text-xs xl:text-sm leading-[1.45] xl:leading-[1.55] mb-2 sm:mb-3 line-clamp-3 overflow-hidden shrink-0"
+              className="h-[3.6rem] sm:h-[3.75rem] xl:h-[4.1rem] text-gray-300/90 text-[13px] lg:text-xs xl:text-sm leading-[1.45] xl:leading-[1.55] mb-2 sm:mb-3 line-clamp-3 overflow-hidden shrink-0"
             >
               {project.description}
             </motion.p>
@@ -433,13 +433,13 @@ const ProjectShowcaseCard = ({
             {/* Fixed-Height Tech Stack Container */}
             <motion.div
               variants={detailChildVariants}
-              className="h-[3.6rem] sm:h-[4.25rem] xl:h-[4.75rem] overflow-hidden shrink-0"
+              className="h-[3.85rem] sm:h-[4.25rem] xl:h-[4.75rem] overflow-hidden shrink-0"
             >
               <div className="flex flex-wrap content-start gap-1.5">
                 {project.tags.map((tag, idx) => (
                   <span
                     key={idx}
-                    className="px-2 sm:px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-xs rounded-full bg-white/[0.05] border border-white/10 text-gray-200 font-medium whitespace-nowrap"
+                    className="px-2.5 py-0.5 sm:py-1 text-[11px] lg:text-[10px] xl:text-xs rounded-full bg-white/[0.05] border border-white/10 text-gray-200 font-medium whitespace-nowrap"
                   >
                     {tag}
                   </span>
@@ -791,10 +791,10 @@ const Projects = () => {
 
   const stagePositionClass =
     pinState === 'pinned'
-      ? 'fixed inset-x-0 top-0 h-screen z-30'
+      ? 'fixed inset-x-0 top-0 h-[100dvh] lg:h-screen z-30'
       : pinState === 'after'
-        ? 'absolute inset-x-0 bottom-0 h-screen z-10'
-        : 'absolute inset-x-0 top-0 h-screen z-10';
+        ? 'absolute inset-x-0 bottom-0 h-[100dvh] lg:h-screen z-10'
+        : 'absolute inset-x-0 top-0 h-[100dvh] lg:h-screen z-10';
 
   return (
     <section id="projects" className="relative">
@@ -802,7 +802,7 @@ const Projects = () => {
       <div ref={runwayRef} className="relative h-[135vh]">
         {/* Pinned Single-Screen Viewport */}
         <div
-          className={`${stagePositionClass} flex flex-col pt-16 sm:pt-20 pb-4 sm:pb-6 overflow-hidden`}
+          className={`${stagePositionClass} flex flex-col pt-16 sm:pt-20 pb-2.5 sm:pb-5 lg:pb-6 overflow-hidden`}
         >
           {/* Ambient Background Glows */}
           <div className="pointer-events-none absolute inset-0">
@@ -810,10 +810,10 @@ const Projects = () => {
             <div className="absolute bottom-1/4 -right-24 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl" />
           </div>
 
-          <div className="container mx-auto px-4 lg:px-8 relative z-10 max-w-5xl flex-1 min-h-0 flex flex-col justify-between">
+          <div className="container mx-auto px-2.5 sm:px-4 lg:px-8 relative z-10 max-w-5xl flex-1 min-h-0 flex flex-col justify-between">
             {/* Clean Featured Projects Heading — Always 100% Visible Above Card */}
-            <header className="relative z-30 shrink-0 text-center mb-3 sm:mb-5 opacity-100">
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white mb-3">
+            <header className="relative z-30 shrink-0 text-center mb-2 sm:mb-4 lg:mb-5 opacity-100">
+              <h2 className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white mb-2 sm:mb-3">
                 Featured <span className="text-gradient">Projects</span>
               </h2>
               <div className="w-20 h-1 bg-gradient-to-r from-violet-600 to-purple-600 mx-auto rounded-full" />
