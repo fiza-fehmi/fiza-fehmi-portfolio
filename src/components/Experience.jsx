@@ -10,9 +10,33 @@ const Experience = () => {
 
   const experiences = [
     {
+      role: 'PSEB Web Engineering Bootcamp | Python & Django',
+      roleSuffix: ' (Currently Learning)',
+      company: 'PSEB AI-Powered Tech Bootcamp',
+      period: 'Present',
+      description: (
+        <>
+          <p>
+            Alongside my experience in Frontend and Full Stack Development, I am continuously expanding my technical skills. Currently, I am learning{' '}
+            <strong className="text-gray-200 font-semibold">
+              Python and Django through the PSEB AI-Powered Tech Bootcamp (Web Engineering)
+            </strong>
+            , strengthening my programming fundamentals and exploring Python-based web development.
+          </p>
+          <p>
+            I believe in continuous learning and improving my skills by exploring new technologies and building practical projects.{' '}
+            <strong className="text-gray-200 font-semibold">Currently learning and growing!</strong>
+          </p>
+        </>
+      ),
+      achievements: [],
+      color: 'from-blue-500 to-cyan-500',
+    },
+    {
       role: 'MERN Stack Developer Intern',
       company: 'TechSpine LLC (AITechSpine)',
       period: '22 June – 22 September 2026',
+      hasCertificate: true,
       description: 'Completed a three-month MERN Stack development internship at AITechSpine, contributing to the development and testing of full-stack web applications using MongoDB, Express.js, React.js, and Node.js. Demonstrated good technical skills, dedication, and a willingness to learn.',
       achievements: [
         'Built responsive web applications using React and modern UI frameworks',
@@ -106,7 +130,7 @@ const Experience = () => {
               key={index}
               variants={itemVariants}
               className={`relative mb-12 ${
-                index % 2 === 0 ? 'md:pr-1/2 md:text-right' : 'md:pl-1/2 md:ml-auto'
+                index % 2 === 0 ? 'md:pr-1/2' : 'md:pl-1/2 md:ml-auto'
               }`}
             >
               {/* Timeline Dot */}
@@ -156,7 +180,7 @@ const Experience = () => {
                   transition={{
                     y: { duration: 3, repeat: Infinity, ease: "easeInOut", delay: index * 0.5 }
                   }}
-                  className="glass p-6 md:p-8 rounded-3xl hover:border-primary/30 transition-all relative overflow-hidden group"
+                  className="glass p-6 md:p-8 rounded-3xl hover:border-primary/30 transition-all relative overflow-hidden group text-left"
                 >
                   {/* Animated background on hover */}
                   <motion.div
@@ -176,7 +200,7 @@ const Experience = () => {
                       <Calendar size={16} className="text-primary" />
                       <span className="text-sm font-medium text-primary">{exp.period}</span>
                     </div>
-                    {index === 0 && (
+                    {exp.hasCertificate && (
                       <motion.button
                         onClick={() => setShowCertificate(true)}
                         initial={{ scale: 0 }}
@@ -198,29 +222,34 @@ const Experience = () => {
                       <Briefcase className="text-primary" size={20} />
                     </div>
                     <div>
-                      <h3 className="text-xl md:text-2xl font-bold mb-1">{exp.role}</h3>
+                      <h3 className="text-xl md:text-2xl font-bold mb-1">
+                        {exp.role}
+                        {exp.roleSuffix && <span className="font-normal">{exp.roleSuffix}</span>}
+                      </h3>
                       <p className="text-primary font-medium">{exp.company}</p>
                     </div>
                   </div>
 
                   {/* Description */}
-                  <p className="text-gray-400 mb-4">{exp.description}</p>
+                  <div className="text-gray-400 mb-4 space-y-3">{exp.description}</div>
 
                   {/* Achievements */}
-                  <ul className="space-y-2">
-                    {exp.achievements.map((achievement, achIndex) => (
-                      <motion.li
-                        key={achIndex}
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={isInView ? { opacity: 1, x: 0 } : {}}
-                        transition={{ duration: 0.4, delay: index * 0.3 + achIndex * 0.1 }}
-                        className="flex items-start gap-2 text-sm text-gray-400"
-                      >
-                        <span className={`w-1.5 h-1.5 rounded-full bg-gradient-to-br ${exp.color} mt-2 flex-shrink-0`}></span>
-                        <span>{achievement}</span>
-                      </motion.li>
-                    ))}
-                  </ul>
+                  {exp.achievements?.length > 0 && (
+                    <ul className="space-y-2">
+                      {exp.achievements.map((achievement, achIndex) => (
+                        <motion.li
+                          key={achIndex}
+                          initial={{ opacity: 0, x: -10 }}
+                          animate={isInView ? { opacity: 1, x: 0 } : {}}
+                          transition={{ duration: 0.4, delay: index * 0.3 + achIndex * 0.1 }}
+                          className="flex items-start gap-2 text-sm text-gray-400"
+                        >
+                          <span className={`w-1.5 h-1.5 rounded-full bg-gradient-to-br ${exp.color} mt-2 flex-shrink-0`}></span>
+                          <span>{achievement}</span>
+                        </motion.li>
+                      ))}
+                    </ul>
+                  )}
                 </motion.div>
               </div>
             </motion.div>
