@@ -5,6 +5,8 @@ import {
 } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   Maximize2,
   X,
@@ -150,314 +152,317 @@ const PROJECTS = [
   },
 ];
 
-// Cooldown (ms) covering enter/exit animation + trackpad inertial tail damping
-const TRANSITION_LOCK_MS = 520;
-const WHEEL_THRESHOLD = 22;
+/**
+ * Shortest circular offset from activeIndex for seamless infinite looping.
+ */
+const getCircularOffset = (index, activeIndex, total) => {
+  let diff = index - activeIndex;
+  if (diff > total / 2) diff -= total;
+  if (diff < -total / 2) diff += total;
+  return diff;
+};
 
-const card3DVariants = {
-  enter: (direction) => ({
+/**
+ * Wide horizontal carousel positioning: active center card at 100%, side previews subtle at 12%.
+ */
+const getCarouselTransform = (offset, isCompact) => {
+  if (offset === 0) {
+    return {
+      x: '0%',
+      scale: 1,
+      rotateY: 0,
+      opacity: 1,
+      zIndex: 30,
+    };
+  }
+
+  const sign = offset > 0 ? 1 : -1;
+  const abs = Math.abs(offset);
+
+  if (abs === 1) {
+    return {
+      x: `${sign * (isCompact ? 106 : 96)}%`,
+      scale: isCompact ? 0.94 : 0.88,
+      rotateY: sign * (isCompact ? 0 : -4),
+      opacity: isCompact ? 0 : 0.12,
+      zIndex: 20,
+    };
+  }
+
+  return {
+    x: `${sign * (isCompact ? 145 : 152)}%`,
+    scale: 0.82,
+    rotateY: sign * -6,
     opacity: 0,
-    y: direction >= 0 ? 22 : -22,
-    scale: 0.97,
-    rotateX: direction >= 0 ? 4 : -4,
-  }),
-  center: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    rotateX: 0,
-    transition: {
-      duration: 0.34,
-      ease: [0.22, 1, 0.36, 1],
-    },
-  },
-  exit: (direction) => ({
-    opacity: 0,
-    y: direction >= 0 ? -20 : 20,
-    scale: 0.97,
-    rotateX: direction >= 0 ? -4 : 4,
-    transition: {
-      duration: 0.16,
-      ease: [0.4, 0, 0.2, 1],
-    },
-  }),
-};
-
-const reducedMotionVariants = {
-  enter: { opacity: 0 },
-  center: { opacity: 1, transition: { duration: 0.2 } },
-  exit: { opacity: 0, transition: { duration: 0.15 } },
-};
-
-const detailsVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.04, delayChildren: 0.06 },
-  },
-};
-
-const detailChildVariants = {
-  hidden: { opacity: 0, y: 8 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
-  },
+    zIndex: 10,
+  };
 };
 
 const ProjectActions = ({ project, onInspect, inModal = false }) => {
   if (project.liveLink && project.githubLink) {
     return (
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 w-full">
-        <motion.a
+      <div className="grid grid-cols-2 gap-2.5 w-full">
+        <a
           href={project.liveLink}
           target="_blank"
           rel="noopener noreferrer"
-          whileHover={{ scale: 1.02, y: -1 }}
-          whileTap={{ scale: 0.98 }}
-          className="group/btn h-10 xl:h-11 px-3 sm:px-4 bg-gradient-to-r from-violet-600 to-purple-600 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 sm:gap-2 shadow-lg shadow-purple-950/50 hover:shadow-purple-500/40 transition-all duration-300 truncate"
+          className="group/btn h-9 px-3 sm:px-4 bg-gradient-to-r from-violet-600 to-purple-600 rounded-lg text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 shadow-md shadow-purple-950/40 hover:brightness-110 hover:-translate-y-0.5 transition-all duration-200 truncate"
         >
           <ExternalLink
-            size={15}
-            className="shrink-0 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+            size={14}
+            className="shrink-0 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
           />
           <span className="truncate">Live Demo</span>
-        </motion.a>
-        <motion.a
+        </a>
+        <a
           href={project.githubLink}
           target="_blank"
           rel="noopener noreferrer"
-          whileHover={{ scale: 1.02, y: -1 }}
-          whileTap={{ scale: 0.98 }}
-          className="h-10 xl:h-11 px-3 sm:px-4 glass rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 sm:gap-2 hover:border-primary/50 hover:bg-white/10 transition-all duration-300 truncate"
+          className="h-9 px-3 sm:px-4 bg-white/[0.05] border border-white/15 rounded-lg text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 hover:border-primary/50 hover:bg-white/10 hover:-translate-y-0.5 transition-all duration-200 truncate"
         >
           <GitHubIcon className="w-4 h-4 shrink-0" />
           <span className="truncate">{project.githubLabel || 'GitHub'}</span>
-        </motion.a>
+        </a>
       </div>
     );
   }
 
   if (project.liveLink) {
     return (
-      <motion.a
+      <a
         href={project.liveLink}
         target="_blank"
         rel="noopener noreferrer"
-        whileHover={{ scale: 1.02, y: -1 }}
-        whileTap={{ scale: 0.98 }}
-        className="group/btn w-full h-10 xl:h-11 px-4 bg-gradient-to-r from-violet-600 to-purple-600 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 shadow-lg shadow-purple-950/50 hover:shadow-purple-500/40 transition-all duration-300"
+        className="group/btn w-full h-9 px-4 bg-gradient-to-r from-violet-600 to-purple-600 rounded-lg text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 shadow-md shadow-purple-950/40 hover:brightness-110 hover:-translate-y-0.5 transition-all duration-200"
       >
         <ExternalLink
-          size={15}
-          className="shrink-0 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+          size={14}
+          className="shrink-0 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
         />
         <span>Live Demo</span>
-      </motion.a>
+      </a>
     );
   }
 
   if (project.githubLinks) {
     return (
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 w-full">
-        <motion.a
+      <div className="grid grid-cols-2 gap-2.5 w-full">
+        <a
           href={project.githubLinks.frontend}
           target="_blank"
           rel="noopener noreferrer"
-          whileHover={{ scale: 1.02, y: -1 }}
-          whileTap={{ scale: 0.98 }}
-          className="h-10 xl:h-11 px-3 sm:px-4 bg-gradient-to-r from-violet-600 to-purple-600 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 sm:gap-2 shadow-lg shadow-purple-950/50 hover:shadow-purple-500/40 transition-all duration-300 truncate"
+          className="h-9 px-3 sm:px-4 bg-gradient-to-r from-violet-600 to-purple-600 rounded-lg text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 shadow-md shadow-purple-950/40 hover:brightness-110 hover:-translate-y-0.5 transition-all duration-200 truncate"
         >
           <GitHubIcon className="w-4 h-4 shrink-0" />
           <span className="truncate">Frontend Repo</span>
-        </motion.a>
-        <motion.a
+        </a>
+        <a
           href={project.githubLinks.backend}
           target="_blank"
           rel="noopener noreferrer"
-          whileHover={{ scale: 1.02, y: -1 }}
-          whileTap={{ scale: 0.98 }}
-          className="h-10 xl:h-11 px-3 sm:px-4 glass rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 sm:gap-2 hover:border-primary/50 hover:bg-white/10 transition-all duration-300 truncate"
+          className="h-9 px-3 sm:px-4 bg-white/[0.05] border border-white/15 rounded-lg text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 hover:border-primary/50 hover:bg-white/10 hover:-translate-y-0.5 transition-all duration-200 truncate"
         >
           <GitHubIcon className="w-4 h-4 shrink-0" />
           <span className="truncate">Backend Repo</span>
-        </motion.a>
+        </a>
       </div>
     );
   }
 
   if (project.githubLink) {
     return (
-      <motion.a
+      <a
         href={project.githubLink}
         target="_blank"
         rel="noopener noreferrer"
-        whileHover={{ scale: 1.02, y: -1 }}
-        whileTap={{ scale: 0.98 }}
-        className="w-full h-10 xl:h-11 px-4 bg-gradient-to-r from-violet-600 to-purple-600 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 shadow-lg shadow-purple-950/50 hover:shadow-purple-500/40 transition-all duration-300"
+        className="w-full h-9 px-4 bg-gradient-to-r from-violet-600 to-purple-600 rounded-lg text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 shadow-md shadow-purple-950/40 hover:brightness-110 hover:-translate-y-0.5 transition-all duration-200"
       >
         <GitHubIcon className="w-4 h-4 shrink-0" />
         <span>View Repository</span>
-      </motion.a>
+      </a>
     );
   }
 
   return (
-    <motion.button
+    <button
       type="button"
       onClick={onInspect}
-      whileHover={{ scale: 1.02, y: -1 }}
-      whileTap={{ scale: 0.98 }}
-      className="w-full h-10 xl:h-11 px-4 glass rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 text-gray-200 hover:border-primary/50 hover:bg-white/10 transition-all duration-300 cursor-pointer"
+      className="w-full h-9 px-4 bg-white/[0.05] border border-white/15 rounded-lg text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 text-gray-200 hover:border-primary/50 hover:bg-white/10 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
     >
       {inModal ? (
         <>
-          <X size={15} className="text-primary shrink-0" />
+          <X size={14} className="text-primary shrink-0" />
           <span>Close Preview</span>
         </>
       ) : (
         <>
-          <Maximize2 size={15} className="text-primary shrink-0" />
+          <Maximize2 size={14} className="text-primary shrink-0" />
           <span>Inspect Full Preview</span>
         </>
       )}
-    </motion.button>
+    </button>
   );
 };
 
-/**
- * Reusable fixed-dimension project showcase card ensuring identical sizing and zero overflow across all projects.
- */
-const ProjectShowcaseCard = ({
+const HorizontalProjectCard = ({
   project,
+  offset,
+  isCompact,
   prefersReducedMotion,
+  onSelectSide,
   onInspect,
 }) => {
-  return (
-    <div className="group relative w-full max-w-5xl mx-auto rounded-3xl">
-      {/* Subtle Outer Accent Glow */}
-      <div
-        className={`pointer-events-none absolute -inset-0.5 rounded-3xl bg-gradient-to-br ${project.gradient} opacity-15 blur-xl group-hover:opacity-30 transition-opacity duration-500`}
-      />
+  const isActive = offset === 0;
+  const isAdjacent = Math.abs(offset) === 1;
+  const transform = getCarouselTransform(offset, isCompact);
 
-      {/* Uniform Fixed Dimensions — Large Vertical Showcase on Mobile, Unchanged on Desktop */}
-      <div className="relative w-full h-[528px] sm:h-[560px] lg:h-[400px] xl:h-[430px] glass rounded-2xl sm:rounded-3xl overflow-hidden border border-white/10 group-hover:border-primary/40 transition-colors duration-500 shadow-2xl shadow-black/80 bg-zinc-950/90 grid grid-rows-[235px_1fr] sm:grid-rows-[265px_1fr] lg:grid-rows-1 lg:grid-cols-12">
-        {/* LEFT / TOP: Fixed-Size Preview Container */}
+  return (
+    <motion.article
+      initial={{
+        x: transform.x,
+        scale: transform.scale,
+        rotateY: prefersReducedMotion ? 0 : transform.rotateY,
+        opacity: 0,
+      }}
+      animate={{
+        x: transform.x,
+        scale: transform.scale,
+        rotateY: prefersReducedMotion ? 0 : transform.rotateY,
+        opacity: transform.opacity,
+      }}
+      exit={{ opacity: 0, scale: 0.84 }}
+      transition={
+        prefersReducedMotion
+          ? { duration: 0.25 }
+          : { duration: 0.7, ease: [0.22, 1, 0.36, 1] }
+      }
+      style={{
+        zIndex: transform.zIndex,
+        transformStyle: 'preserve-3d',
+        pointerEvents: isActive || (isAdjacent && !isCompact) ? 'auto' : 'none',
+      }}
+      onClick={() => {
+        if (isAdjacent && !isCompact) onSelectSide();
+      }}
+      aria-hidden={!isActive && (!isAdjacent || isCompact)}
+      className={`group absolute w-[calc(100%-0.5rem)] max-w-[390px] sm:max-w-[460px] md:w-[620px] md:max-w-[620px] lg:w-[740px] lg:max-w-[740px] ${
+        isAdjacent && !isCompact ? 'cursor-pointer' : ''
+      }`}
+    >
+      {/* Wide Horizontal Split Card — Wider Than Tall on Desktop, Clean Vertical on Mobile */}
+      <div
+        className={`relative w-full h-[430px] sm:h-[445px] md:h-[320px] lg:h-[340px] rounded-2xl sm:rounded-3xl overflow-hidden border transition-colors duration-500 bg-[#0b0914] grid grid-rows-[175px_1fr] sm:grid-rows-[190px_1fr] md:grid-rows-1 md:grid-cols-12 ${
+          isActive
+            ? 'border-primary/45 shadow-[0_18px_50px_rgba(0,0,0,0.85),0_0_28px_rgba(139,92,246,0.18)]'
+            : 'border-white/10 shadow-none'
+        }`}
+      >
+        {/* LEFT / TOP: Preview Container */}
         <div
-          onClick={() => onInspect(project)}
-          role="button"
-          tabIndex={0}
+          onClick={(e) => {
+            if (!isActive) return;
+            e.stopPropagation();
+            onInspect(project);
+          }}
+          role={isActive ? 'button' : undefined}
+          tabIndex={isActive ? 0 : -1}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
+            if (isActive && (e.key === 'Enter' || e.key === ' ')) {
               e.preventDefault();
               onInspect(project);
             }
           }}
-          aria-label={`Open full preview of ${project.title}`}
-          className="lg:col-span-6 h-full min-h-0 relative flex flex-col bg-gradient-to-br from-white/[0.04] via-black/50 to-purple-950/20 border-b lg:border-b-0 lg:border-r border-white/10 cursor-pointer overflow-hidden"
+          aria-label={isActive ? `Open full preview of ${project.title}` : undefined}
+          className={`md:col-span-6 h-full min-h-0 relative flex flex-col bg-[#08070d] border-b md:border-b-0 md:border-r border-white/10 overflow-hidden ${
+            isActive ? 'cursor-pointer' : ''
+          }`}
         >
-          {/* Mini Browser Frame Header */}
-          <div className="shrink-0 h-7 sm:h-8 lg:h-9 flex items-center justify-between px-3.5 sm:px-4 lg:px-5 border-b border-white/5 bg-black/50 backdrop-blur-sm">
+          {/* Mini Browser Header */}
+          <div className="shrink-0 h-7 flex items-center justify-between px-3.5 border-b border-white/5 bg-black/50">
             <div className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-rose-400/70" />
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-400/70" />
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/70" />
+              <span className="w-2 h-2 rounded-full bg-rose-400/75" />
+              <span className="w-2 h-2 rounded-full bg-amber-400/75" />
+              <span className="w-2 h-2 rounded-full bg-emerald-400/75" />
             </div>
-            <span className="text-[10px] sm:text-[11px] font-medium uppercase tracking-wider text-gray-400">
+            <span className="text-[10px] font-medium uppercase tracking-wider text-gray-400">
               {project.category}
             </span>
           </div>
 
-          {/* Fixed Preview Viewport */}
-          <div className="relative flex-1 min-h-0 p-1.5 sm:p-3 lg:p-5 flex items-center justify-center overflow-hidden">
-            <div
-              className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${project.gradient} opacity-[0.07] group-hover:opacity-[0.14] transition-opacity duration-500`}
-            />
-            <motion.img
+          {/* Sharp Image Preview */}
+          <div className="relative flex-1 min-h-0 p-2.5 sm:p-3 lg:p-4 flex items-center justify-center overflow-hidden">
+            <img
               src={project.image}
               alt={project.title}
-              initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.05 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 w-full h-full object-contain rounded-lg sm:rounded-xl drop-shadow-2xl transition-transform duration-500 group-hover:scale-[1.04]"
+              draggable={false}
+              className={`w-full h-full object-contain rounded-lg transition-transform duration-500 ${
+                isActive ? 'group-hover:scale-[1.03]' : ''
+              }`}
             />
 
-            <div className="hidden sm:block absolute bottom-3 right-3 z-20 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/80 backdrop-blur-md border border-white/15 text-xs font-medium text-white shadow-lg">
-                <Maximize2 size={12} className="text-primary" />
-                Enlarge
-              </span>
-            </div>
+            {isActive && (
+              <div className="hidden sm:block absolute bottom-2.5 right-2.5 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/85 border border-white/15 text-[11px] font-medium text-white shadow-md">
+                  <Maximize2 size={11} className="text-primary" />
+                  Enlarge
+                </span>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* RIGHT / BOTTOM: Balanced Information Column */}
-        <motion.div
-          variants={detailsVariants}
-          initial={prefersReducedMotion ? false : 'hidden'}
-          animate="visible"
-          className="lg:col-span-6 h-full min-h-0 p-3.5 sm:p-5 lg:p-6 xl:p-7 flex flex-col justify-between overflow-hidden"
+        {/* RIGHT / BOTTOM: Project Details (Kept in Same Position Across All Cards) */}
+        <div
+          className={`md:col-span-6 h-full min-h-0 p-3.5 sm:p-4 lg:p-5 flex flex-col justify-between overflow-hidden ${
+            !isActive ? 'pointer-events-none select-none' : ''
+          }`}
         >
           <div className="min-h-0 flex flex-col">
             {/* Accent Row */}
-            <motion.div
-              variants={detailChildVariants}
-              className="h-5 sm:h-6 flex items-center justify-between gap-3 mb-1.5 sm:mb-2.5 shrink-0"
-            >
-              <span className="text-[11px] font-medium uppercase tracking-wider text-primary">
+            <div className="h-4 flex items-center justify-between gap-2 mb-1.5 shrink-0">
+              <span className="text-[10px] sm:text-[11px] font-medium uppercase tracking-wider text-primary">
                 {project.category}
               </span>
               <span
-                className={`h-1.5 w-14 rounded-full bg-gradient-to-r ${project.gradient} opacity-80`}
+                className={`h-1 w-12 rounded-full bg-gradient-to-r ${project.gradient} opacity-85`}
               />
-            </motion.div>
+            </div>
 
-            {/* Fixed 2-Line Title Slot */}
-            <motion.h3
-              variants={detailChildVariants}
+            {/* Fixed 2-Line Title */}
+            <h3
               title={project.title}
-              className="h-[2.85rem] sm:h-[3.25rem] xl:h-[3.9rem] text-lg sm:text-xl xl:text-2xl font-bold mb-1.5 sm:mb-2 text-gradient leading-[1.25] lg:leading-[1.3] line-clamp-2 overflow-hidden shrink-0"
+              className="h-[2.45rem] md:h-[2.6rem] lg:h-[2.85rem] text-sm sm:text-base lg:text-lg font-bold mb-1.5 text-gradient leading-[1.25] line-clamp-2 overflow-hidden shrink-0"
             >
               {project.title}
-            </motion.h3>
+            </h3>
 
-            {/* Fixed 3-Line Description Slot */}
-            <motion.p
-              variants={detailChildVariants}
-              className="h-[3.6rem] sm:h-[3.75rem] xl:h-[4.1rem] text-gray-300/90 text-[13px] lg:text-xs xl:text-sm leading-[1.45] xl:leading-[1.55] mb-2 sm:mb-3 line-clamp-3 overflow-hidden shrink-0"
-            >
+            {/* Fixed 3-Line Description */}
+            <p className="h-[3.1rem] md:h-[3.3rem] lg:h-[3.55rem] text-gray-300/90 text-[11.5px] lg:text-xs leading-[1.45] mb-2 line-clamp-3 overflow-hidden shrink-0">
               {project.description}
-            </motion.p>
+            </p>
 
-            {/* Fixed-Height Tech Stack Container */}
-            <motion.div
-              variants={detailChildVariants}
-              className="h-[3.85rem] sm:h-[4.25rem] xl:h-[4.75rem] overflow-hidden shrink-0"
-            >
+            {/* Fixed-Height Tech Badges */}
+            <div className="h-[3.15rem] md:h-[3.4rem] lg:h-[3.75rem] overflow-hidden shrink-0">
               <div className="flex flex-wrap content-start gap-1.5">
                 {project.tags.map((tag, idx) => (
                   <span
                     key={idx}
-                    className="px-2.5 py-0.5 sm:py-1 text-[11px] lg:text-[10px] xl:text-xs rounded-full bg-white/[0.05] border border-white/10 text-gray-200 font-medium whitespace-nowrap"
+                    className="px-2 py-0.5 text-[10px] lg:text-[11px] rounded-full bg-white/[0.06] border border-white/10 text-gray-200 font-medium whitespace-nowrap"
                   >
                     {tag}
                   </span>
                 ))}
               </div>
-            </motion.div>
+            </div>
           </div>
 
-          {/* Action Footer Pinned Cleanly to Bottom Inside Card */}
-          <motion.div
-            variants={detailChildVariants}
-            className="shrink-0 pt-2.5 sm:pt-3 border-t border-white/10 flex items-center"
-          >
+          {/* Action Footer */}
+          <div className="shrink-0 pt-2.5 border-t border-white/10 flex items-center">
             <ProjectActions project={project} onInspect={() => onInspect(project)} />
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </div>
-    </div>
+    </motion.article>
   );
 };
 
@@ -479,21 +484,21 @@ const ProjectPreviewModal = ({ project, onClose }) => {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4"
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.94, y: 16 }}
+        initial={{ opacity: 0, scale: 0.95, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.94, y: 16 }}
+        exit={{ opacity: 0, scale: 0.95, y: 12 }}
         transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
         onClick={(e) => e.stopPropagation()}
-        className="relative max-w-4xl w-full glass rounded-3xl overflow-hidden border border-white/15 bg-zinc-950/95 shadow-2xl"
+        className="relative max-w-4xl w-full rounded-3xl overflow-hidden border border-white/15 bg-zinc-950 shadow-2xl"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close project preview"
-          className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/70 border border-white/15 flex items-center justify-center text-gray-300 hover:text-white hover:border-primary/50 transition-colors cursor-pointer"
+          className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/80 border border-white/15 flex items-center justify-center text-gray-300 hover:text-white hover:border-primary/50 transition-colors cursor-pointer"
         >
           <X size={18} />
         </button>
@@ -534,316 +539,168 @@ const ProjectPreviewModal = ({ project, onClose }) => {
 };
 
 const Projects = () => {
-  const runwayRef = useRef(null);
-  const activeIndexRef = useRef(0);
-  const pinStateRef = useRef('before');
-  const isLockedRef = useRef(false);
-  const lockTimerRef = useRef(null);
-  const wheelAccumRef = useRef(0);
-  const lastWheelTimeRef = useRef(0);
-  const lastAbsDeltaRef = useRef(0);
-  const touchStartYRef = useRef(null);
-  const touchHandledRef = useRef(false);
-  const modalOpenRef = useRef(false);
-
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isCompact, setIsCompact] = useState(false);
+  const [modalProject, setModalProject] = useState(null);
+  const touchStartXRef = useRef(null);
   const prefersReducedMotion = useReducedMotion();
 
-  const [pinState, setPinState] = useState('before'); // 'before' | 'pinned' | 'after'
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [direction, setDirection] = useState(1);
-  const [modalProject, setModalProject] = useState(null);
-
   const total = PROJECTS.length;
-  const activeProject = PROJECTS[activeIndex];
+
+  const goPrev = useCallback(() => {
+    setActiveIndex((prev) => (prev - 1 + total) % total);
+  }, [total]);
+
+  const goNext = useCallback(() => {
+    setActiveIndex((prev) => (prev + 1) % total);
+  }, [total]);
 
   useEffect(() => {
-    modalOpenRef.current = Boolean(modalProject);
-  }, [modalProject]);
-
-  const setPin = useCallback((nextPin) => {
-    pinStateRef.current = nextPin;
-    setPinState(nextPin);
+    const checkViewport = () => setIsCompact(window.innerWidth < 768);
+    checkViewport();
+    window.addEventListener('resize', checkViewport, { passive: true });
+    return () => window.removeEventListener('resize', checkViewport);
   }, []);
 
-  const engageLock = useCallback(() => {
-    isLockedRef.current = true;
-    wheelAccumRef.current = 0;
-    if (lockTimerRef.current) window.clearTimeout(lockTimerRef.current);
-    lockTimerRef.current = window.setTimeout(() => {
-      isLockedRef.current = false;
-      wheelAccumRef.current = 0;
-    }, TRANSITION_LOCK_MS);
-  }, []);
-
-  const stepByOne = useCallback(
-    (step) => {
-      if (isLockedRef.current) return false;
-      const current = activeIndexRef.current;
-      const next = current + step;
-      if (next < 0 || next >= total) return false;
-
-      setDirection(step > 0 ? 1 : -1);
-      activeIndexRef.current = next;
-      setActiveIndex(next);
-      engageLock();
-      return true;
-    },
-    [total, engageLock]
-  );
-
-  // Sync pin state with page scroll (Navbar smooth scroll / scrollbar drag)
   useEffect(() => {
-    const syncPinWithScroll = () => {
-      const el = runwayRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
-
-      if (rect.top > 1) {
-        if (pinStateRef.current !== 'before') {
-          setPin('before');
-          activeIndexRef.current = 0;
-          setActiveIndex(0);
-        }
-      } else if (rect.bottom < vh - 1) {
-        if (pinStateRef.current !== 'after') {
-          setPin('after');
-          activeIndexRef.current = total - 1;
-          setActiveIndex(total - 1);
-        }
-      } else if (pinStateRef.current !== 'pinned') {
-        const comingFromBottom = pinStateRef.current === 'after';
-        const startIdx = comingFromBottom ? total - 1 : 0;
-        activeIndexRef.current = startIdx;
-        setActiveIndex(startIdx);
-        setPin('pinned');
-        engageLock();
-      }
+    const handleKeyDown = (e) => {
+      if (modalProject) return;
+      if (e.key === 'ArrowLeft') goPrev();
+      if (e.key === 'ArrowRight') goNext();
     };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [goPrev, goNext, modalProject]);
 
-    syncPinWithScroll();
-    window.addEventListener('scroll', syncPinWithScroll, { passive: true });
-    window.addEventListener('resize', syncPinWithScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', syncPinWithScroll);
-      window.removeEventListener('resize', syncPinWithScroll);
-    };
-  }, [total, setPin, engageLock]);
+  const handleTouchStart = (e) => {
+    if (e.touches.length === 1) {
+      touchStartXRef.current = e.touches[0].clientX;
+    }
+  };
 
-  // Discrete single-step wheel handler (prevents skipping multiple projects)
-  useEffect(() => {
-    const handleWheel = (e) => {
-      if (modalOpenRef.current) return;
-      const el = runwayRef.current;
-      if (!el) return;
-
-      const deltaY = e.deltaY;
-      if (Math.abs(deltaY) < 1) return;
-
-      const now = performance.now();
-      const timeSinceLast = now - lastWheelTimeRef.current;
-      const absDelta = Math.abs(deltaY);
-      const prevAbsDelta = lastAbsDeltaRef.current;
-
-      lastWheelTimeRef.current = now;
-      lastAbsDeltaRef.current = absDelta;
-
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
-      const runwayTop = window.scrollY + rect.top;
-      const scrollable = Math.max(1, el.offsetHeight - vh);
-      const state = pinStateRef.current;
-
-      // Catch fast scroll entry from above so first project isn't skipped
-      if (state === 'before' && deltaY > 0 && rect.top > 0 && rect.top <= absDelta + 48) {
-        e.preventDefault();
-        window.scrollTo({ top: runwayTop + 4, behavior: 'instant' });
-        activeIndexRef.current = 0;
-        setActiveIndex(0);
-        setPin('pinned');
-        engageLock();
-        return;
-      }
-
-      // Catch fast scroll re-entry from below so final project isn't skipped
-      if (state === 'after' && deltaY < 0 && rect.bottom < vh && vh - rect.bottom <= absDelta + 48) {
-        e.preventDefault();
-        window.scrollTo({ top: runwayTop + scrollable - 4, behavior: 'instant' });
-        activeIndexRef.current = total - 1;
-        setActiveIndex(total - 1);
-        setPin('pinned');
-        engageLock();
-        return;
-      }
-
-      if (state !== 'pinned') return;
-
-      const currentIdx = activeIndexRef.current;
-      const scrollingDown = deltaY > 0;
-      const scrollingUp = deltaY < 0;
-
-      // Release naturally at boundaries once transition lock clears
-      if (scrollingDown && currentIdx === total - 1) {
-        if (isLockedRef.current) {
-          e.preventDefault();
-          return;
-        }
-        if (rect.bottom > vh + 2) {
-          window.scrollTo({ top: runwayTop + scrollable, behavior: 'instant' });
-        }
-        return;
-      }
-      if (scrollingUp && currentIdx === 0) {
-        if (isLockedRef.current) {
-          e.preventDefault();
-          return;
-        }
-        if (rect.top < -2) {
-          window.scrollTo({ top: runwayTop, behavior: 'instant' });
-        }
-        return;
-      }
-
-      e.preventDefault();
-
-      if (isLockedRef.current) {
-        wheelAccumRef.current = 0;
-        return;
-      }
-
-      const isDecayingInertialTail =
-        timeSinceLast < 70 && absDelta <= prevAbsDelta && absDelta < 35;
-      if (isDecayingInertialTail) {
-        return;
-      }
-
-      if (
-        timeSinceLast > 120 ||
-        (wheelAccumRef.current > 0 && deltaY < 0) ||
-        (wheelAccumRef.current < 0 && deltaY > 0)
-      ) {
-        wheelAccumRef.current = 0;
-      }
-
-      wheelAccumRef.current += deltaY;
-
-      if (Math.abs(wheelAccumRef.current) >= WHEEL_THRESHOLD) {
-        const step = wheelAccumRef.current > 0 ? 1 : -1;
-        wheelAccumRef.current = 0;
-        stepByOne(step);
-      }
-    };
-
-    window.addEventListener('wheel', handleWheel, { passive: false });
-    return () => window.removeEventListener('wheel', handleWheel);
-  }, [total, setPin, engageLock, stepByOne]);
-
-  // Touch swipe handler (1 swipe = 1 project on mobile/tablet)
-  useEffect(() => {
-    const handleTouchStart = (e) => {
-      if (modalOpenRef.current || e.touches.length !== 1) return;
-      touchStartYRef.current = e.touches[0].clientY;
-      touchHandledRef.current = false;
-    };
-
-    const handleTouchMove = (e) => {
-      if (modalOpenRef.current || touchStartYRef.current === null) return;
-      if (pinStateRef.current !== 'pinned') return;
-
-      const currentY = e.touches[0].clientY;
-      const deltaY = touchStartYRef.current - currentY;
-      const currentIdx = activeIndexRef.current;
-
-      if ((deltaY > 0 && currentIdx === total - 1) || (deltaY < 0 && currentIdx === 0)) {
-        if (isLockedRef.current) e.preventDefault();
-        return;
-      }
-
-      e.preventDefault();
-      if (touchHandledRef.current || isLockedRef.current) return;
-
-      if (Math.abs(deltaY) >= 36) {
-        touchHandledRef.current = true;
-        stepByOne(deltaY > 0 ? 1 : -1);
-      }
-    };
-
-    const handleTouchEnd = () => {
-      touchStartYRef.current = null;
-      touchHandledRef.current = false;
-    };
-
-    window.addEventListener('touchstart', handleTouchStart, { passive: true });
-    window.addEventListener('touchmove', handleTouchMove, { passive: false });
-    window.addEventListener('touchend', handleTouchEnd, { passive: true });
-    return () => {
-      window.removeEventListener('touchstart', handleTouchStart);
-      window.removeEventListener('touchmove', handleTouchMove);
-      window.removeEventListener('touchend', handleTouchEnd);
-    };
-  }, [total, stepByOne]);
-
-  useEffect(() => {
-    return () => {
-      if (lockTimerRef.current) window.clearTimeout(lockTimerRef.current);
-    };
-  }, []);
-
-  const stagePositionClass =
-    pinState === 'pinned'
-      ? 'fixed inset-x-0 top-0 h-[100dvh] lg:h-screen z-30'
-      : pinState === 'after'
-        ? 'absolute inset-x-0 bottom-0 h-[100dvh] lg:h-screen z-10'
-        : 'absolute inset-x-0 top-0 h-[100dvh] lg:h-screen z-10';
+  const handleTouchEnd = (e) => {
+    if (touchStartXRef.current === null || e.changedTouches.length === 0) return;
+    const deltaX = touchStartXRef.current - e.changedTouches[0].clientX;
+    touchStartXRef.current = null;
+    if (Math.abs(deltaX) >= 45) {
+      if (deltaX > 0) goNext();
+      else goPrev();
+    }
+  };
 
   return (
-    <section id="projects" className="relative">
-      {/* Compact Sticky Scroll Runway */}
-      <div ref={runwayRef} className="relative h-[135vh]">
-        {/* Pinned Single-Screen Viewport */}
-        <div
-          className={`${stagePositionClass} flex flex-col pt-16 sm:pt-20 pb-2.5 sm:pb-5 lg:pb-6 overflow-hidden`}
+    <section id="projects" className="py-12 lg:py-16 relative overflow-hidden">
+      {/* Subtle Ambient Background */}
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute top-1/2 right-0 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl" />
+      </div>
+
+      <div className="container mx-auto px-2 sm:px-4 lg:px-8 relative z-10 max-w-6xl">
+        {/* Heading */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="text-center mb-8 lg:mb-10"
         >
-          {/* Ambient Background Glows */}
-          <div className="pointer-events-none absolute inset-0">
-            <div className="absolute top-1/4 -left-24 w-96 h-96 bg-violet-600/10 rounded-full blur-3xl" />
-            <div className="absolute bottom-1/4 -right-24 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl" />
-          </div>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white mb-3">
+            Featured <span className="text-gradient">Projects</span>
+          </h2>
+          <div className="w-20 h-1 bg-gradient-to-r from-violet-600 to-purple-600 mx-auto mb-4 rounded-full" />
+          <p className="text-gray-400 text-sm sm:text-base lg:text-lg max-w-2xl mx-auto px-2">
+            A collection of projects showcasing my expertise in full-stack development and modern
+            web technologies
+          </p>
+        </motion.div>
 
-          <div className="container mx-auto px-2.5 sm:px-4 lg:px-8 relative z-10 max-w-5xl flex-1 min-h-0 flex flex-col justify-between">
-            {/* Clean Featured Projects Heading — Always 100% Visible Above Card */}
-            <header className="relative z-30 shrink-0 text-center mb-2 sm:mb-4 lg:mb-5 opacity-100">
-              <h2 className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white mb-2 sm:mb-3">
-                Featured <span className="text-gradient">Projects</span>
-              </h2>
-              <div className="w-20 h-1 bg-gradient-to-r from-violet-600 to-purple-600 mx-auto rounded-full" />
-            </header>
+        {/* Horizontal Carousel Wrapper — Arrows Outside Cropped Viewport */}
+        <div className="relative max-w-[1140px] mx-auto md:px-14">
+          <div
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            className="relative w-full max-w-[420px] sm:max-w-[480px] md:max-w-[780px] lg:max-w-[1000px] mx-auto h-[450px] sm:h-[465px] md:h-[350px] lg:h-[370px] flex items-center justify-center select-none overflow-hidden"
+            style={{ perspective: '1400px' }}
+          >
+            <AnimatePresence initial={false}>
+              {PROJECTS.map((project, index) => {
+                const offset = getCircularOffset(index, activeIndex, total);
+                if (Math.abs(offset) > 2) return null;
 
-            {/* Center Stage — Only One Fixed-Size Project Card Visible */}
-            <div
-              className="relative z-10 flex-1 min-h-0 flex items-center justify-center"
-              style={{ perspective: 1400 }}
-            >
-              <AnimatePresence mode="wait" custom={direction}>
-                <motion.article
-                  key={activeProject.title}
-                  custom={direction}
-                  variants={prefersReducedMotion ? reducedMotionVariants : card3DVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  style={{ transformStyle: 'preserve-3d' }}
-                  className="w-full"
-                >
-                  <ProjectShowcaseCard
-                    project={activeProject}
+                return (
+                  <HorizontalProjectCard
+                    key={project.title}
+                    project={project}
+                    offset={offset}
+                    isCompact={isCompact}
                     prefersReducedMotion={prefersReducedMotion}
+                    onSelectSide={() => setActiveIndex(index)}
                     onInspect={setModalProject}
                   />
-                </motion.article>
-              </AnimatePresence>
-            </div>
+                );
+              })}
+            </AnimatePresence>
           </div>
+
+          {/* Circular Previous / Next Arrows */}
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label="Previous project"
+            className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-zinc-900/95 border border-white/20 items-center justify-center text-gray-200 hover:border-primary/70 hover:text-white hover:bg-zinc-800 hover:scale-105 active:scale-95 transition-all cursor-pointer z-50 shadow-xl"
+          >
+            <ChevronLeft size={22} />
+          </button>
+
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label="Next project"
+            className="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-zinc-900/95 border border-white/20 items-center justify-center text-gray-200 hover:border-primary/70 hover:text-white hover:bg-zinc-800 hover:scale-105 active:scale-95 transition-all cursor-pointer z-50 shadow-xl"
+          >
+            <ChevronRight size={22} />
+          </button>
+        </div>
+
+        {/* Mobile Arrows + Pagination Dots */}
+        <div className="mt-5 sm:mt-6 flex items-center justify-center gap-3 sm:gap-4">
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label="Previous project"
+            className="md:hidden w-10 h-10 rounded-full bg-zinc-900/95 border border-white/20 flex items-center justify-center text-gray-200 hover:border-primary/70 hover:text-white active:scale-95 transition-all cursor-pointer shrink-0 z-40"
+          >
+            <ChevronLeft size={20} />
+          </button>
+
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {PROJECTS.map((project, idx) => {
+              const isActive = idx === activeIndex;
+              return (
+                <button
+                  key={project.title}
+                  type="button"
+                  onClick={() => setActiveIndex(idx)}
+                  aria-label={`View ${project.title}`}
+                  aria-current={isActive ? 'true' : undefined}
+                  className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
+                    isActive
+                      ? 'w-8 bg-gradient-to-r from-violet-600 to-purple-600'
+                      : 'w-2.5 bg-white/20 hover:bg-white/45'
+                  }`}
+                />
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label="Next project"
+            className="md:hidden w-10 h-10 rounded-full bg-zinc-900/95 border border-white/20 flex items-center justify-center text-gray-200 hover:border-primary/70 hover:text-white active:scale-95 transition-all cursor-pointer shrink-0 z-40"
+          >
+            <ChevronRight size={20} />
+          </button>
         </div>
       </div>
 
