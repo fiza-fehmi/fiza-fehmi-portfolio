@@ -62,7 +62,7 @@ const Contact = () => {
     {
       icon: GitHubIcon,
       label: 'GitHub',
-      href: 'https://github.com',
+      href: 'https://github.com/fiza-fehmi',
       color: 'hover:text-gray-400',
     },
     {
